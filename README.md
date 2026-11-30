@@ -32,6 +32,13 @@ API-клиент (Ktor) - Репозиторий - ViewModel (StateFlow) - эк�
 ./gradlew :webApp:wasmJsBrowserDevelopmentRun    # запуск в браузере
 ./gradlew :androidApp:assembleDebug              # сборка Android
 ```
+Базовый URL API (https://api.gbif.org/v1/) вынесен из исходного кода и генерируется на этапе сборки в ApiConfig.BASE_URL через Gradle-задачу :shared:generateApiConfig.
+Необходимо передать адрес перед сборкой / запуском  
+Через переменную окружения (для терминала):  
+`export ORG_GRADLE_PROJECT_gbifApiUrl=https://api.gbif.org/v1/`
+
+Либо через local.properties в корне проекта:
+`gbifApiUrl=https://api.gbif.org/v1/`
 
 ## Проверки
 
