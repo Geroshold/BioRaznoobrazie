@@ -22,4 +22,18 @@
     <string name="error_load_taxon">Couldn't load taxon: %1$s</string>
     <string name="error_unknown">Unknown error</string>
     <string name="action_retry">Retry</string>
+    <string name="tab_all">All</string>
+    <string name="tab_favorites">Favorites (%1$d)</string>
+    <string name="favorites_empty">No favorites yet. Tap the star on any taxon</string>
+    <string name="action_add_favorite">Add to favorites</string>
+    <string name="action_remove_favorite">Remove from favorites</string>
+    <string name="action_export_favorites">Export favorites</string>
+    <string name="export_saved_to">File saved: %1$s</string>
+    <string name="export_downloaded">File downloaded by browser</string>
+    <string name="export_not_supported">Export is not supported on this platform</string>
+    <string name="export_failed">Couldn't save file: %1$s</string>
+    <string name="cache_banner">Offline mode: showing cached data</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="select_taxon_hint">Select a taxon from the list</string>
+    <string name="detail_not_found">Taxon not found</string>
 </resources>
