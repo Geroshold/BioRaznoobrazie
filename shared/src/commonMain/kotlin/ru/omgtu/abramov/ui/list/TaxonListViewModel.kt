@@ -3,14 +3,12 @@ package ru.omgtu.abramov.ui.list
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
@@ -70,8 +68,6 @@ class TaxonListViewModel(
     val exportEvents: SharedFlow<ExportResult> = _exportEvents.asSharedFlow()
 
     private val queryFlow = MutableStateFlow("")
-    private var loadJob: Job? = null
-    private var loadMoreJob: Job? = null
 
     init {
         loadFirstPage(query = null)
@@ -91,12 +87,12 @@ class TaxonListViewModel(
                     .drop(1)
                     .map { it.trim().ifBlank { null } }
                     .debounce(SEARCH_DEBOUNCE_MS)
-                    .collectLatest { debouncedQuery ->
-                        if (showFavorites) return@collectLatest
+                    .collect { debouncedQuery ->
+                        if (showFavorites) return@collect
                         if (debouncedQuery == lastDispatchedSearchQuery &&
                             catalogSnapshot !is CatalogSnapshot.Error
                         ) {
-                            return@collectLatest
+                            return@collect
                         }
                         loadFirstPage(query = debouncedQuery)
                     }
@@ -181,14 +177,13 @@ class TaxonListViewModel(
     }
 
     private fun loadFirstPage(query: String?) {
-        loadJob?.cancel()
-        loadMoreJob?.cancel()
         val generation = ++catalogGeneration
+        ++loadMoreGeneration
         lastDispatchedSearchQuery = query
         catalogSnapshot = CatalogSnapshot.Loading
         publishState()
 
-        loadJob = viewModelScope.launch {
+        viewModelScope.launch {
             val result = if (parentKey == null) {
                 repository.getTaxonsPage(offset = 0, limit = PAGE_SIZE, query = query)
             } else {
@@ -221,7 +216,7 @@ class TaxonListViewModel(
     private fun loadMore() {
         if (showFavorites) return
         val current = catalogSnapshot as? CatalogSnapshot.Content ?: return
-        if (current.isLoadingMore || current.endOfRecords || loadMoreJob?.isActive == true) return
+        if (current.isLoadingMore || current.endOfRecords) return
         val activeQuery = catalogQuery.trim().ifBlank { null }
         if (parentKey == null && activeQuery != current.loadedQuery) return
 
@@ -230,7 +225,7 @@ class TaxonListViewModel(
         catalogSnapshot = current.copy(isLoadingMore = true, loadMoreError = null)
         publishState()
 
-        loadMoreJob = viewModelScope.launch {
+        viewModelScope.launch {
             val result = if (parentKey == null) {
                 repository.getTaxonsPage(
                     offset = current.items.size,
@@ -336,7 +331,7 @@ class TaxonListViewModel(
                         val trimmed = intent.query.trim().ifBlank { null }
                         val currentContent = catalogSnapshot as? CatalogSnapshot.Content
                         if (currentContent != null && trimmed != currentContent.loadedQuery) {
-                            loadMoreJob?.cancel()
+                            ++loadMoreGeneration
                             if (currentContent.isLoadingMore || currentContent.loadMoreError != null) {
                                 catalogSnapshot = currentContent.copy(
                                     isLoadingMore = false,

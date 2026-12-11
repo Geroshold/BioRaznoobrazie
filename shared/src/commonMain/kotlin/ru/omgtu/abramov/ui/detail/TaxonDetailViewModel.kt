@@ -2,7 +2,6 @@ package ru.omgtu.abramov.ui.detail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,7 +23,6 @@ class TaxonDetailViewModel(
     private var currentTaxon: Taxon? = null
     private var currentFromCache: Boolean = false
     private var loadGeneration: Long = 0L
-    private var loadJob: Job? = null
 
     private val _state = MutableStateFlow<TaxonDetailState>(TaxonDetailState.Loading)
     val state: StateFlow<TaxonDetailState> = _state.asStateFlow()
@@ -44,10 +42,9 @@ class TaxonDetailViewModel(
     }
 
     private fun load() {
-        loadJob?.cancel()
         val generation = ++loadGeneration
         _state.value = TaxonDetailState.Loading
-        loadJob = viewModelScope.launch {
+        viewModelScope.launch {
             repository.getTaxon(key).fold(
                 onSuccess = { result ->
                     if (generation != loadGeneration) return@launch
