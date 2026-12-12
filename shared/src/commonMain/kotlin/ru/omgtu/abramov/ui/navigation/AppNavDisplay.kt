@@ -28,13 +28,12 @@ private const val TRANSITION_MS = 300
 @Composable
 fun AppNavDisplay(
     modifier: Modifier,
+    backStack: List<Screen>,
     navigator: Navigator,
-    listViewModelFactory: TaxonListViewModelFactory,
+    rootListViewModel: TaxonListViewModel,
     detailViewModelFactory: TaxonDetailViewModelFactory,
     childrenViewModelFactory: (Int) -> TaxonListViewModelFactory,
 ) {
-    val backStack by navigator.navStack.collectAsStateWithLifecycle()
-
     NavDisplay(
         backStack = backStack,
         modifier = modifier,
@@ -42,12 +41,10 @@ fun AppNavDisplay(
         transitionSpec = { slide(SlideDirection.Start) },
         popTransitionSpec = { slide(SlideDirection.End) },
         predictivePopTransitionSpec = { slide(SlideDirection.End) },
-
         entryProvider = entryProvider {
             entry<Screen.List> {
-                val viewModel: TaxonListViewModel = viewModel(factory = listViewModelFactory)
-                val state by viewModel.state.collectAsStateWithLifecycle()
-                TaxonListScreen(state = state, onIntent = viewModel::onIntent)
+                val state by rootListViewModel.state.collectAsStateWithLifecycle()
+                TaxonListScreen(state = state, onIntent = rootListViewModel::onIntent)
             }
 
             entry<Screen.Detail> { screen ->
@@ -57,11 +54,9 @@ fun AppNavDisplay(
                     extras = TaxonDetailViewModelFactory.extrasFor(screen.key),
                 )
                 val state by viewModel.state.collectAsStateWithLifecycle()
-                val error by viewModel.error.collectAsStateWithLifecycle()
 
                 TaxonDetailScreen(
-                    taxon = state,
-                    error = error,
+                    state = state,
                     onIntent = viewModel::onIntent,
                 )
             }
