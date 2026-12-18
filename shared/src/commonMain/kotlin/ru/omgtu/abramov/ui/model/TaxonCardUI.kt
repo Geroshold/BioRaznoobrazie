@@ -9,13 +9,16 @@ data class TaxonCardUi(
     val name: String,
     val number: String,
     val ranks: List<RankUi>,
+    val isFavorite: Boolean = false,
 )
 
-fun Taxon.toCardUi(): TaxonCardUi = TaxonCardUi(
+fun Taxon.toCardUi(isFavorite: Boolean = false): TaxonCardUi = TaxonCardUi(
     key = key,
     name = displayTaxonName(scientificName),
     number = displayTaxonNumber(key),
     ranks = listOf(rank.toUi()),
+    isFavorite = isFavorite,
 )
 
-fun List<Taxon>.toCardsUi(): List<TaxonCardUi> = map { it.toCardUi() }
+fun List<Taxon>.toCardsUi(favoriteKeys: Set<Int> = emptySet()): List<TaxonCardUi> =
+    map { it.toCardUi(isFavorite = it.key in favoriteKeys) }

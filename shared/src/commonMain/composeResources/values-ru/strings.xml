@@ -22,4 +22,18 @@
     <string name="error_load_taxon">Не удалось загрузить таксон: %1$s</string>
     <string name="error_unknown">Неизвестная ошибка</string>
     <string name="action_retry">Повторить</string>
+    <string name="tab_all">Все</string>
+    <string name="tab_favorites">Избранное (%1$d)</string>
+    <string name="favorites_empty">В избранном пока пусто. Нажмите звезду на карточке</string>
+    <string name="action_add_favorite">Добавить в избранное</string>
+    <string name="action_remove_favorite">Убрать из избранного</string>
+    <string name="action_export_favorites">Экспортировать избранное</string>
+    <string name="export_saved_to">Файл сохранён: %1$s</string>
+    <string name="export_downloaded">Файл скачан браузером</string>
+    <string name="export_not_supported">На этой платформе экспорт файла недоступен</string>
+    <string name="export_failed">Не удалось сохранить файл: %1$s</string>
+    <string name="cache_banner">Данные из кэша (нет сети)</string>
+    <string name="action_refresh">Обновить</string>
+    <string name="select_taxon_hint">Выберите таксон из списка</string>
+    <string name="detail_not_found">Таксон не найден</string>
 </resources>

@@ -9,8 +9,21 @@ class Navigator {
     private val _navStack: MutableStateFlow<List<Screen>> = MutableStateFlow(listOf(Screen.List))
     val navStack = _navStack.asStateFlow()
 
+    fun selectFromMaster(key: Int) {
+        _navStack.update { current ->
+            val currentDetail = current.getOrNull(1) as? Screen.Detail
+            if (current.size == 2 && currentDetail?.key == key) {
+                current
+            } else {
+                listOf(Screen.List, Screen.Detail(key))
+            }
+        }
+    }
+
     fun addToBackStack(screen: Screen) {
-        _navStack.update { it + screen }
+        _navStack.update { current ->
+            if (current.lastOrNull() == screen) current else current + screen
+        }
     }
 
     fun back() {
